@@ -11,206 +11,27 @@
   <meta name="apple-mobile-web-app-status-bar-style" content="default">
   <meta name="apple-mobile-web-app-title" content="Feels Cake">
 
-  <script src="https://cdn.tailwindcss.com"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="./style.css">
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      width: 100%;
+      height: 100%;
+      overflow: hidden;
+      background-color: #FFFFFF;
+    }
+    iframe {
+      display: block;
+      width: 100%;
+      height: 100%;
+      border: none;
+    }
+  </style>
 </head>
-<body class="min-h-screen flex flex-col bg-white text-[#111111]">
-
-  <header class="studio-header sticky top-0 z-40">
-    <div class="max-w-5xl mx-auto px-5 sm:px-8 h-16 flex items-center justify-between">
-      <div class="flex items-start cursor-pointer select-none" onclick="resetToConsumerView()">
-        <span class="font-extrabold tracking-[-0.04em] text-2xl text-[#111111] leading-none">Feels</span>
-        <span class="text-[10px] font-bold tracking-tight text-[#111111] ml-0.5 -mt-0.5">STUDIO</span>
-      </div>
-      <div id="nav-auth-area" class="flex items-center gap-4 sm:gap-6"></div>
-    </div>
-  </header>
-
-  <main id="app-root" class="flex-1 max-w-5xl w-full mx-auto px-5 sm:px-8 py-8 sm:py-12">
-    <div class="text-center py-24 text-xs tracking-widest uppercase text-[#8E8E93]">LOADING...</div>
-  </main>
-
-  <footer class="max-w-5xl w-full mx-auto px-5 sm:px-8 pt-12 pb-10 border-t border-[#E5E5E5] mt-16">
-    <div class="flex flex-col sm:flex-row sm:items-end justify-between gap-6">
-      <div class="flex items-start select-none">
-        <span class="font-extrabold tracking-[-0.05em] text-5xl sm:text-7xl text-[#111111] leading-none">Feels</span>
-        <span class="text-xs sm:text-sm font-bold text-[#111111] ml-1 mt-1">STUDIO</span>
-      </div>
-      <div class="text-xs text-[#8E8E93] space-y-1 sm:text-right">
-        <p class="text-[#111111] font-medium">Bistro × Artisan Bakery</p>
-        <p>Douliu, Yunlin</p>
-      </div>
-    </div>
-  </footer>
-
-  <div id="login-modal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/40 backdrop-blur-xs p-4">
-    <div class="studio-card max-w-md w-full p-7 sm:p-9 fade-in relative shadow-2xl">
-      <button onclick="closeLoginModal()" class="absolute top-6 right-6 text-xs font-medium tracking-widest uppercase text-[#8E8E93] hover:text-[#111111]">✕</button>
-      <div class="mb-6">
-        <p class="text-[11px] font-semibold tracking-widest uppercase text-[#8E8E93]">PARTNER</p>
-        <h3 class="text-2xl font-bold tracking-tight mt-1">管理登入</h3>
-      </div>
-      <form onsubmit="handleLoginSubmit(event)" class="space-y-4">
-        <div>
-          <label class="block text-xs font-medium text-[#111111] mb-1.5">帳號</label>
-          <input id="login-username" type="text" required class="studio-input">
-        </div>
-        <div>
-          <label class="block text-xs font-medium text-[#111111] mb-1.5">密碼</label>
-          <input id="login-password" type="password" required class="studio-input">
-        </div>
-        <p id="login-error" class="text-xs text-[#D70015] hidden"></p>
-        <div class="pt-2">
-          <button id="login-submit-btn" type="submit" class="btn-studio-primary w-full">登入</button>
-        </div>
-      </form>
-    </div>
-  </div>
-
-  <div id="toast-banner" class="fixed bottom-6 right-6 z-50 hidden max-w-sm w-full studio-card p-4 shadow-xl fade-in border-[#111111]">
-    <div class="flex items-start gap-3">
-      <div id="toast-icon" class="w-6 h-6 bg-[#111111] text-white flex items-center justify-center shrink-0 text-xs font-bold mt-0.5">✓</div>
-      <div class="flex-1 min-w-0">
-        <p id="toast-title" class="text-xs font-bold text-[#111111] tracking-tight"></p>
-        <p id="toast-desc" class="text-xs text-[#666666] mt-1 leading-relaxed"></p>
-      </div>
-      <button onclick="hideToast()" class="text-[#8E8E93] hover:text-[#111111] text-xs">✕</button>
-    </div>
-  </div>
-
-  <script>
-    const GAS_API_URL = 'https://script.google.com/macros/s/AKfycbwaQPSAns1DyplEfsClmI2esLvKaG08-sIV_840OCtFdBsNxfk4jipyWKK2RpNzHua2/exec';
-
-    async function callBackendApi(action, payload = {}) {
-      if (!GAS_API_URL || GAS_API_URL.indexOf('http') !== 0) {
-        throw new Error('請先在 index.html 設定正確的 GAS_API_URL');
-      }
-      const response = await fetch(GAS_API_URL, {
-        method: 'POST',
-        headers: {
-          'Content-Type': 'text/plain;charset=utf-8'
-        },
-        body: JSON.stringify({ action: action, payload: payload })
-      });
-      if (!response.ok) {
-        throw new Error('網路連線異常 (' + response.status + ')');
-      }
-      return await response.json();
-    }
-
-    const AppState = {
-      currentUser: null,
-      catalog: { bakeries: {}, cakes: [] },
-      consumerStep: 'select',
-      selectedCakeId: null,
-      selectedVariantIdx: 0,
-      activeReceipt: null,
-      partnerOrders: [],
-      partnerProducts: [],
-      adminBakeries: [],
-      bakerySubTab: 'orders',
-      bistroSubTab: 'orders',
-      bistroOrderFilter: 'all',
-      editingCakeId: null,
-      editingBakeryId: null,
-      isAddingBakery: false,
-      pendingEditCakeBase64: '',
-      pendingCakeBase64: ''
-    };
-
-    function showToast(title, desc, isSuccess = true) {
-      const banner = document.getElementById('toast-banner');
-      const icon = document.getElementById('toast-icon');
-      document.getElementById('toast-title').textContent = title;
-      document.getElementById('toast-desc').textContent = desc || '';
-      icon.className = isSuccess
-        ? 'w-6 h-6 bg-[#111111] text-white flex items-center justify-center shrink-0 text-xs font-bold mt-0.5'
-        : 'w-6 h-6 bg-[#8E8E93] text-white flex items-center justify-center shrink-0 text-xs font-bold mt-0.5';
-      icon.textContent = isSuccess ? '✓' : '!';
-      banner.classList.remove('hidden');
-      clearTimeout(window._toastTimer);
-      window._toastTimer = setTimeout(hideToast, 5000);
-    }
-
-    function hideToast() {
-      document.getElementById('toast-banner').classList.add('hidden');
-    }
-
-    function copyText(text, label = '內容') {
-      navigator.clipboard.writeText(text).then(function() {
-        showToast('已複製' + label, text);
-      });
-    }
-
-    function getFutureDateStr(daysToAdd) {
-      const d = new Date();
-      d.setDate(d.getDate() + Number(daysToAdd || 2));
-      return d.toISOString().split('T')[0];
-    }
-
-    function getPaymentBadge(status) {
-      if (status === 'unpaid') return '<span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium border border-[#D4D4D4] text-[#666666]">待匯款</span>';
-      if (status === 'verifying') return '<span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium bg-[#F7F7F7] border border-[#111111] text-[#111111]">待核帳</span>';
-      return '<span class="inline-flex items-center px-2 py-0.5 text-[11px] font-medium bg-[#111111] text-white">已收款</span>';
-    }
-
-    function renderNavbar() {
-      const navArea = document.getElementById('nav-auth-area');
-      if (!AppState.currentUser) {
-        navArea.innerHTML =
-          '<button onclick="AppState.consumerStep=\'lookup\'; renderApp();" class="text-xs font-medium tracking-wider uppercase text-[#111111] hover:opacity-60 transition">' +
-            '查詢訂單' +
-          '</button>' +
-          '<button onclick="openLoginModal()" class="text-xs font-medium tracking-wider uppercase text-[#8E8E93] hover:text-[#111111] transition">' +
-            '登入' +
-          '</button>';
-      } else {
-        const roleTag = AppState.currentUser.role === 'bakery' ? 'BAKERY' : 'ADMIN';
-        navArea.innerHTML =
-          '<div class="flex items-center gap-3">' +
-            '<span class="hidden sm:inline-block text-[10px] font-bold tracking-widest uppercase px-2 py-0.5 border border-[#111111] text-[#111111]">' + roleTag + '</span>' +
-            '<span class="text-xs font-semibold text-[#111111]">' + AppState.currentUser.brandName + '</span>' +
-            '<button onclick="logout()" class="text-xs font-medium tracking-wider uppercase text-[#8E8E93] hover:text-[#111111] ml-1">登出</button>' +
-          '</div>';
-      }
-    }
-
-    function renderApp() {
-      renderNavbar();
-      if (!AppState.currentUser) {
-        renderConsumerView();
-      } else if (AppState.currentUser.role === 'bakery') {
-        renderBakeryDashboard();
-      } else {
-        renderBistroDashboard();
-      }
-    }
-
-    async function fetchPublicCatalog() {
-      try {
-        const response = await fetch(GAS_API_URL + '?action=getPublicCatalog');
-        const res = await response.json();
-        AppState.catalog = res || { bakeries: {}, cakes: [] };
-        if (AppState.catalog.cakes.length > 0 && !AppState.selectedCakeId) {
-          AppState.selectedCakeId = AppState.catalog.cakes[0].id;
-        }
-        if (!AppState.currentUser) {
-          renderApp();
-        }
-      } catch (err) {
-        showToast('載入失敗', err.message, false);
-      }
-    }
-
-    window.onload = function() {
-      fetchPublicCatalog();
-    };
-  </script>
-
-  <script src="./consumer.js"></script>
-  <script src="./partner.js"></script>
+<body>
+  <iframe
+    id="app-frame"
+    src="https://script.google.com/macros/s/AKfycbwaQPSAns1DyplEfsClmI2esLvKaG08-sIV_840OCtFdBsNxfk4jipyWKK2RpNzHua2/exec"
+    allow="clipboard-write; clipboard-read"
+  ></iframe>
 </body>
 </html>
