@@ -1,0 +1,182 @@
+:root {
+  --bg-canvas: #FFFFFF;
+  --bg-subtle: #F7F7F7;
+  --ink-primary: #111111;
+  --ink-secondary: #8E8E93;
+  --border-hairline: #E5E5E5;
+  --border-focus: #111111;
+}
+
+* {
+  box-sizing: border-box;
+  -webkit-tap-highlight-color: transparent;
+}
+
+html, body {
+  min-height: 100vh;
+  min-height: 100dvh;
+  margin: 0;
+  padding: 0;
+  font-family: "Inter", -apple-system, BlinkMacSystemFont, "Helvetica Neue", "Noto Sans TC", sans-serif;
+  background-color: var(--bg-canvas);
+  color: var(--ink-primary);
+  -webkit-font-smoothing: antialiased;
+  letter-spacing: -0.015em;
+  padding-top: env(safe-area-inset-top);
+  padding-bottom: env(safe-area-inset-bottom);
+}
+
+.studio-header {
+  background: rgba(255, 255, 255, 0.94);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border-hairline);
+}
+
+.studio-card {
+  background: #FFFFFF;
+  border: 1px solid var(--border-hairline);
+  border-radius: 4px;
+}
+
+.studio-surface {
+  background: var(--bg-subtle);
+  border-radius: 4px;
+}
+
+.studio-input,
+input.studio-input,
+select.studio-input,
+input[type="date"].studio-input,
+input[type="file"].studio-input {
+  display: block;
+  width: 100%;
+  height: 44px;
+  min-height: 44px;
+  max-height: 44px;
+  padding: 0 14px;
+  font-size: 14px;
+  line-height: 42px;
+  color: var(--ink-primary);
+  background-color: #FFFFFF;
+  border: 1px solid #D4D4D4;
+  border-radius: 4px;
+  appearance: none;
+  -webkit-appearance: none;
+  transition: border-color 0.15s ease, background-color 0.15s ease;
+}
+
+textarea.studio-input {
+  display: block;
+  width: 100%;
+  min-height: 84px;
+  padding: 10px 14px;
+  font-size: 14px;
+  line-height: 1.5;
+  color: var(--ink-primary);
+  background-color: #FFFFFF;
+  border: 1px solid #D4D4D4;
+  border-radius: 4px;
+  appearance: none;
+  -webkit-appearance: none;
+}
+
+select.studio-input {
+  padding-right: 36px;
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='12' viewBox='0 0 24 24' fill='none' stroke='%23111111' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpolyline points='6 9 12 15 18 9'%3E%3C/polyline%3E%3C/svg%3E");
+  background-repeat: no-repeat;
+  background-position: right 12px center;
+  background-size: 12px;
+}
+
+input[type="file"].studio-input {
+  padding: 7px 12px;
+  line-height: 28px;
+  font-size: 12px;
+  cursor: pointer;
+}
+
+input[type="file"].studio-input::file-selector-button {
+  height: 28px;
+  padding: 0 10px;
+  margin-right: 10px;
+  border: 1px solid #D4D4D4;
+  border-radius: 3px;
+  background: #F7F7F7;
+  color: #111111;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.studio-input:focus,
+textarea.studio-input:focus {
+  border-color: var(--border-focus);
+  background-color: #FFFFFF;
+  outline: none;
+}
+
+.btn-studio-primary {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 44px;
+  padding: 0 24px;
+  background-color: #111111;
+  color: #FFFFFF;
+  border: 1px solid #111111;
+  border-radius: 4px;
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: 0.02em;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-studio-primary:hover {
+  background-color: #2B2B2B;
+  border-color: #2B2B2B;
+}
+
+.btn-studio-primary:disabled {
+  background-color: #CCCCCC;
+  border-color: #CCCCCC;
+  cursor: not-allowed;
+}
+
+.btn-studio-outline {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  height: 36px;
+  padding: 0 16px;
+  background-color: #FFFFFF;
+  color: #111111;
+  border: 1px solid #D4D4D4;
+  border-radius: 4px;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.15s ease;
+}
+
+.btn-studio-outline:hover {
+  border-color: #111111;
+  background-color: #F7F7F7;
+}
+
+.ios-switch { position: relative; display: inline-block; width: 42px; height: 24px; }
+.ios-switch input { opacity: 0; width: 0; height: 0; }
+.ios-slider {
+  position: absolute; cursor: pointer; top: 0; left: 0; right: 0; bottom: 0;
+  background-color: #E0E0E0; transition: .2s; border-radius: 99px;
+}
+.ios-slider:before {
+  position: absolute; content: ""; height: 18px; width: 18px; left: 3px; bottom: 3px;
+  background-color: white; transition: .2s; border-radius: 50%;
+}
+input:checked + .ios-slider { background-color: #111111; }
+input:checked + .ios-slider:before { transform: translateX(18px); }
+
+.fade-in { animation: fadeIn 0.25s ease-out; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: translateY(0); } }
